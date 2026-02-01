@@ -1,5 +1,8 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
 :root {
   /* Colors */
   --bg-primary: #0a0a0f;
@@ -26,6 +29,16 @@
 
   --shadow-glow: 0 0 40px rgba(99, 102, 241, 0.15);
   --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+
+  /* Status Colors */
+  --color-error: #ef4444;
+  --color-error-bg: rgba(239, 68, 68, 0.15);
+  --color-warning: #f59e0b;
+  --color-warning-bg: rgba(245, 158, 11, 0.15);
+  --color-success: #10b981;
+  --color-success-bg: rgba(16, 185, 129, 0.15);
+  --color-info: #3b82f6;
+  --color-info-bg: rgba(59, 130, 246, 0.15);
 
   /* Sizing */
   --radius-sm: 8px;
@@ -81,9 +94,10 @@ body {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  max-width: 900px;
+  width: 100%;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 0 24px;
 }
 
 /* Header */
@@ -252,17 +266,34 @@ body {
   word-break: break-word;
 }
 
+/* Message positioning */
+.message.user {
+  flex-direction: row-reverse;
+}
+
+.message.user .message-content {
+  display: flex;
+  justify-content: flex-end;
+}
+
 .message.user .message-text {
-  background: var(--bg-glass);
-  border: 1px solid var(--border-subtle);
-  padding: 16px 20px;
-  border-radius: var(--radius-lg);
-  border-top-left-radius: var(--radius-sm);
+  background: var(--accent-secondary); /* Darker purple */
+  color: white;
+  border: 1px solid transparent;
+  padding: 12px 20px;
+  border-radius: 20px;
+  border-bottom-right-radius: 4px;
+  display: inline-block;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  text-align: left; /* Keep text aligned left inside bubble */
 }
 
 .message.assistant .message-text {
   padding-top: 8px;
+  line-height: 1.5;
 }
+
+/* Markdown Styling handled by @tailwindcss/typography (prose class) */
 
 /* Typing Indicator */
 .typing-indicator {
@@ -435,4 +466,441 @@ body {
   .message-text {
     font-size: 0.9375rem;
   }
+}
+
+/* App Layout with Sidebar */
+.app-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border-subtle);
+  height: 100vh;
+  overflow: hidden;
+}
+
+.sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sidebar-header h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.new-chat-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-gradient);
+  border: none;
+  border-radius: var(--radius-md);
+  color: white;
+  cursor: pointer;
+  transition: transform var(--transition-fast);
+}
+
+.new-chat-btn:hover {
+  transform: scale(1.05);
+}
+
+.sidebar-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.sidebar-loading,
+.sidebar-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.conversation-list {
+  list-style: none;
+}
+
+.conversation-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+  margin-bottom: 4px;
+}
+
+.conversation-item:hover {
+  background: var(--bg-glass-hover);
+}
+
+.conversation-item.active {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-medium);
+}
+
+.conversation-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.conversation-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.conversation-date {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.delete-btn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: all var(--transition-fast);
+}
+
+.conversation-item:hover .delete-btn {
+  opacity: 1;
+}
+
+.delete-btn:hover {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+.sidebar-footer {
+  padding: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.refresh-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.refresh-btn:hover {
+  background: var(--bg-glass-hover);
+  color: var(--text-primary);
+}
+
+.loading-messages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-muted);
+}
+
+/* Responsive - Mobile sidebar hidden */
+@media (max-width: 768px) {
+  .app-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    display: none;
+  }
+}
+
+/* Toast Notifications */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 1000;
+  max-width: 400px;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  animation: toastIn 0.3s ease;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.toast-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.toast-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.toast-message {
+  flex: 1;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+}
+
+.toast-dismiss {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.toast-dismiss:hover {
+  background: var(--bg-glass-hover);
+  color: var(--text-primary);
+}
+
+.toast-dismiss svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Toast Variants */
+.toast-error {
+  border-color: var(--color-error);
+  background: var(--color-error-bg);
+}
+
+.toast-error .toast-icon {
+  color: var(--color-error);
+}
+
+.toast-warning {
+  border-color: var(--color-warning);
+  background: var(--color-warning-bg);
+}
+
+.toast-warning .toast-icon {
+  color: var(--color-warning);
+}
+
+.toast-success {
+  border-color: var(--color-success);
+  background: var(--color-success-bg);
+}
+
+.toast-success .toast-icon {
+  color: var(--color-success);
+}
+
+.toast-info {
+  border-color: var(--color-info);
+  background: var(--color-info-bg);
+}
+
+.toast-info .toast-icon {
+  color: var(--color-info);
+}
+
+/* Failed Message Styling */
+.message.failed .message-content {
+  position: relative;
+}
+
+.message.failed .message-text {
+  border-color: var(--color-error) !important;
+  opacity: 0.7;
+}
+
+.message-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: var(--color-error-bg);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  color: var(--color-error);
+}
+
+.retry-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-sm);
+  color: var(--color-error);
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.retry-btn:hover {
+  background: var(--color-error);
+  color: white;
+}
+
+.retry-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Code Block Styling */
+.code-block {
+  margin: 8px 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.code-language {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.copy-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.copy-btn:hover {
+  background: var(--bg-glass-hover);
+  color: var(--text-primary);
+}
+
+/* Fix for huge gaps in numbered lists caused by prose paragraphs */
+.prose li p {
+  margin: 0 !important;
+  display: inline-block !important;
+}
+
+.prose li {
+  margin: 0 !important;
+  padding-left: 0 !important;
+}
+
+.prose ol > li {
+  margin-top: 8px !important;
+  padding-left: 4px !important;
+}
+
+.copy-btn svg {
+  width: 14px;
+  height: 14px;
+}
+/* Custom Prose Table Styling */
+.prose table {
+  font-size: 0.9em;
+  border-collapse: collapse;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  border-style: hidden; /* Hide outer border to prevent double border with wrapper if used */
+  box-shadow: 0 0 0 1px var(--border-subtle); /* border hack for rounded corners */
+}
+
+.prose thead th {
+  padding: 12px 16px;
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-weight: 600;
+  text-align: left;
+  border: 1px solid var(--border-subtle);
+}
+
+.prose tbody td {
+  padding: 12px 16px;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.prose tbody tr:nth-child(even) {
+  background-color: var(--bg-glass);
+}
+
+.prose tbody tr:hover {
+  background-color: var(--bg-glass-hover);
 }
